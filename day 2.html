@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2: 채용공고 분석 및 재구성 훈련</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css" type="text/css"/>
+    <style>
+        :root {
+            --primary-color: #0052cc;
+            --primary-light-color: #e6efff;
+            --background-color: #f7f8fa;
+            --text-color: #172b4d;
+            --card-bg-color: #ffffff;
+            --accent-color: #0065ff;
+            --light-gray-color: #dfe1e6;
+            --text-gray-color: #505f79;
+            --warning-color: #ff9800;
+            --warning-light-color: #fff4e5;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: "Paperlogy", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container-fluid { display: flex; width: 100%; }
+
+        #sidebar {
+            background-color: var(--card-bg-color);
+            width: 280px;
+            padding: 24px 8px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            box-shadow: 0 0 25px rgba(23, 43, 77, 0.08);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar-header {
+            padding: 0 16px 16px 16px;
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--light-gray-color);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #main-nav { flex-grow: 1; overflow-y: auto; }
+
+        #main-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: var(--text-gray-color);
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+        }
+
+        #main-nav .nav-link:hover, #main-nav .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        #main-nav .nav-link .icon { width: 20px; height: 20px; opacity: 0.8; }
+        #main-nav .nav-link.active .icon, #main-nav .nav-link:hover .icon {
+           opacity: 1;
+           filter: brightness(0) invert(1);
+        }
+
+        main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            padding: 48px;
+        }
+
+        .content-section {
+            max-width: 960px;
+            margin: 0 auto 80px auto;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .content-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .section-title .icon { width: 40px; height: 40px; }
+        
+        .section-intro {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: var(--text-gray-color);
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(23, 43, 77, 0.05);
+            border: 1px solid var(--light-gray-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light-color);
+        }
+        .card-header .icon { width: 28px; height: 28px; color: var(--primary-color); }
+        
+        .quote-box {
+            background-color: var(--primary-light-color);
+            border-left: 5px solid var(--primary-color);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        .quote-box p { margin: 0; font-size: 1.2rem; font-weight: 500; color: var(--text-color); line-height: 1.6; }
+        .quote-box strong { color: var(--primary-color); }
+
+        .warning-box {
+            background-color: var(--warning-light-color);
+            border-left: 5px solid var(--warning-color);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        .warning-box p { margin: 0; font-size: 1.2rem; font-weight: 500; color: #c26f00; line-height: 1.6; }
+
+        @media (max-width: 992px) {
+            main { margin-left: 0; padding: 24px; width: 100%; }
+            #sidebar { transform: translateX(-100%); }
+            .section-title { font-size: 2.2rem; }
+            #mobile-menu-button { display: flex; }
+        }
+        
+        #mobile-menu-button {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            background: var(--card-bg-color);
+            border: 1px solid var(--light-gray-color);
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray-color);
+            font-size: 1rem;
+        }
+        .info-table th, .info-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .info-table thead th {
+            background-color: var(--primary-light-color);
+            font-weight: bold;
+            color: var(--text-color);
+            text-align: center;
+        }
+        .info-table tbody tr:last-child td { border-bottom: none; }
+        .info-table tbody td:first-child { font-weight: 600; }
+        
+        .comparison-table td {
+            vertical-align: middle;
+            font-size: 1.1rem;
+            padding: 20px;
+        }
+        .comparison-table .arrow {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-align: center;
+        }
+        
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <symbol id="icon-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+            <symbol id="icon-review" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+            <symbol id="icon-reaction" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></symbol>
+            <symbol id="icon-translate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6.25a3.33 3.33 0 0 0-5-2.75 3.33 3.33 0 0 0-5 2.75c0 2.25 2.5 5.75 5 8.25s5-6 5-8.25z"></path><path d="M4 6.25a3.33 3.33 0 0 1 5-2.75 3.33 3.33 0 0 1 5 2.75c0 2.25-2.5 5.75-5 8.25s-5-6-5-8.25z"></path><path d="M12 19.5v-2.25"></path></symbol>
+            <symbol id="icon-structure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></symbol>
+            <symbol id="icon-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2"/><path d="M7 12h2"/><path d="M12 12h2"/><path d="M17 12h2"/><path d="M22 12h-2"/></symbol>
+            <symbol id="icon-roadmap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></symbol>
+            <symbol id="icon-mindset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+            <symbol id="icon-summary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></symbol>
+        </defs>
+    </svg>
+
+    <button id="mobile-menu-button">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#172b4d" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="container-fluid">
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                <svg class="icon"><use xlink:href="#icon-goal"></use></svg>
+                <span>Day 2: 공고 분석</span>
+            </div>
+            <nav id="main-nav">
+                 <a href="#s0-goal" class="nav-link"><svg class="icon"><use xlink:href="#icon-goal"></use></svg><span>Day 2 목표</span></a>
+                 <a href="#s1-review" class="nav-link"><svg class="icon"><use xlink:href="#icon-review"></use></svg><span>[1] 어제까지의 복습</span></a>
+                 <a href="#s2-reaction" class="nav-link"><svg class="icon"><use xlink:href="#icon-reaction"></use></svg><span>[2] 우리의 반응</span></a>
+                 <a href="#s3-translate" class="nav-link"><svg class="icon"><use xlink:href="#icon-translate"></use></svg><span>[3] 언어 번역</span></a>
+                 <a href="#s4-structure" class="nav-link"><svg class="icon"><use xlink:href="#icon-structure"></use></svg><span>[4] 공고의 3가지 구조</span></a>
+                 <a href="#s5-signal" class="nav-link"><svg class="icon"><use xlink:href="#icon-signal"></use></svg><span>[5] 모르는 키워드</span></a>
+                 <a href="#s6-roadmap" class="nav-link"><svg class="icon"><use xlink:href="#icon-roadmap"></use></svg><span>[6] 기술 로드맵</span></a>
+                 <a href="#s7-mindset" class="nav-link"><svg class="icon"><use xlink:href="#icon-mindset"></use></svg><span>[7] 실습 전 마음가짐</span></a>
+                 <a href="#s8-summary" class="nav-link"><svg class="icon"><use xlink:href="#icon-summary"></use></svg><span>📘 요점 정리</span></a>
+            </nav>
+        </aside>
+
+        <main>
+            <section id="s0-goal" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-goal"></use></svg><span>채용공고를 읽는 순간, 우리는 멈춘다</span></h2>
+                <p class="section-intro">단순히 공고를 읽는 것이 아니라, 공고를 해체하고 직무 언어를 번역하며 자신의 경험과 연결 지점을 재구성하는 사고 훈련을 합니다.</p>
+            </section>
+            
+            <section id="s1-review" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-review"></use></svg><span>[1] 어제 우리는 어디까지 왔는가</span></h2>
+                <p class="section-intro">산업 → 기업 → 제품 → 제품에 쓰일 회로 키워드까지 도출했습니다. 이제는 그 회사가 어떤 기술 인력을 필요로 하는지 알아볼 차례입니다.</p>
+                <div class="card">
+                    <h3 class="card-header">복습 예시</h3>
+                    <p><strong>자율주행 산업 → 현대모비스 → ADAS 제품</strong> → 고속 ADC, LVDS 통신</p>
+                    <p><strong>의료기기 산업 → 오스템 → 디지털 엑스레이</strong> → HV 전원 회로, 증폭기, ADC</p>
+                </div>
+            </section>
+
+            <section id="s2-reaction" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-reaction"></use></svg><span>[2] 채용공고를 보는 순간, 우리의 반응</span></h2>
+                <div class="quote-box"><p>"열 줄 중에 내가 해본 건 두 개 정도?"</p></div>
+                <div class="quote-box"><p>"경력자 기준 아닌가? 난 신입인데…"</p></div>
+                <div class="quote-box"><p>"Low-noise amplifier는 해봤는데, 여기선 뭐가 다르지?"</p></div>
+                <div class="quote-box"><p>"이건 내가 아예 안 해봤네. 나랑 안 맞는 회사인가?"</p></div>
+                <div class="warning-box"><p><strong>이때 발생하는 심리:</strong> 자기 경험 축소 + 지원 기회 회피 + 정보 해석 회피</p></div>
+            </section>
+            
+            <section id="s3-translate" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-translate"></use></svg><span>[3] 착각입니다. 언어가 다른 겁니다</span></h2>
+                <p class="section-intro">겹치는 경험이 없는 게 아니라, 같은 경험을 다른 언어로 표현하고 있을 뿐입니다.</p>
+                <div class="card">
+                    <table class="info-table comparison-table">
+                        <thead><tr><th>✔ 내가 한 경험</th><th></th><th>✔ 채용공고에 쓰인 말</th></tr></thead>
+                        <tbody>
+                            <tr>
+                                <td>DC sweep, Temp sweep 해봤다<br>Monte Carlo 시뮬레이션 해봤다</td>
+                                <td class="arrow">→</td>
+                                <td>“Design robust against PVT variation”<br>“Ensure functionality across process corners”</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p style="text-align:center; font-weight:bold; font-size: 1.2rem; margin-top:20px;">같은 말입니다. 용어만 다릅니다.</p>
+                </div>
+            </section>
+
+            <section id="s4-structure" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-structure"></use></svg><span>[4] 채용공고는 3가지 구조로 나뉩니다</span></h2>
+                <div class="card">
+                     <table class="info-table">
+                         <thead><tr><th>구성 요소</th><th>설명</th><th>읽는 방식</th></tr></thead>
+                         <tbody>
+                            <tr><td><strong>① 직무 요약 (Job Summary)</strong></td><td>설계/검증/연구 범위 요약</td><td>핵심 동사 찾기: design, develop, optimize</td></tr>
+                            <tr><td><strong>② 상세 업무 기술 (Responsibilities)</strong></td><td>실제 해야 할 업무 목록</td><td>핵심 기술 키워드 추출하기</td></tr>
+                            <tr><td><strong>③ 자격 요건 (Qualifications)</strong></td><td>전공, 툴 경험, 우대사항 등</td><td>스펙 vs 키워드 구분하기</td></tr>
+                         </tbody>
+                     </table>
+                </div>
+            </section>
+
+            <section id="s5-signal" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-signal"></use></svg><span>[5] 모르는 키워드는 오히려 '신호'다</span></h2>
+                <div class="card">
+                    <h3 class="card-header">수강생 A가 본 채용공고 예시</h3>
+                    <div class="quote-box" style="margin-top:0;">
+                        <p>“Experience with IO circuit design, including ESD protection, driver/receiver buffer, and signal integrity analysis”</p>
+                    </div>
+                    <p style="text-align:center; font-weight:bold;">→ A의 반응: "이런 건 전혀 안 해봤어요"</p>
+                </div>
+                 <div class="card">
+                    <h3 class="card-header">실제로는? (경험 번역)</h3>
+                     <table class="info-table">
+                         <thead><tr><th>키워드</th><th>해석</th><th>간접 경험 예시</th></tr></thead>
+                         <tbody>
+                            <tr><td>ESD protection</td><td>정전기 방지 회로</td><td>실험 때 입력 보호 회로 구성 시 언급됨</td></tr>
+                            <tr><td>driver/receiver buffer</td><td>송수신 회로</td><td>CMOS inverter cascade, buffer design</td></tr>
+                            <tr><td>signal integrity</td><td>신호 품질</td><td>FPGA 고속신호 ILA 분석 중 겪은 노이즈 패턴</td></tr>
+                         </tbody>
+                     </table>
+                     <p style="text-align:center; font-weight:bold; font-size: 1.2rem; margin-top:20px;">다 해봤다. 단지 그걸 ‘그 말’로 몰랐을 뿐이다.</p>
+                </div>
+            </section>
+
+            <section id="s6-roadmap" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-roadmap"></use></svg><span>[6] 채용공고는 회사의 기술 로드맵이다</span></h2>
+                <div class="quote-box"><p>채용공고는 단순히 "인재를 뽑는다"가 아니라, “우리는 지금 이 기술이 급하고, 이 제품을 만들기 위해 이 역량이 필요하다”는 <strong>기술 선언문</strong>이다.</p></div>
+                <div class="card">
+                     <table class="info-table">
+                         <thead><tr><th>공고 문장</th><th>기술 의미</th><th>실제 제품 연계</th></tr></thead>
+                         <tbody>
+                            <tr><td>“Low-jitter PLL design experience preferred”</td><td>클럭 안정성 설계 경험</td><td>AI 칩, 통신용 SoC 내부 클럭 회로</td></tr>
+                            <tr><td>“Familiarity with IBIS model and SI/PI simulation”</td><td>신호/전원 무결성 시뮬레이션</td><td>고속 IO, SerDes, PCB 레벨 설계</td></tr>
+                            <tr><td>“Knowledge of ESD design rules for I/O”</td><td>입출력 포트 ESD 보호</td><td>USB, HDMI, LVDS 통신 단자 회로</td></tr>
+                         </tbody>
+                     </table>
+                </div>
+            </section>
+
+            <section id="s7-mindset" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-mindset"></use></svg><span>[7] 실습 전, 반드시 필요한 마음가짐</span></h2>
+                <div class="warning-box"><p>여러분은 지금 이 공고를 보면서 <strong>'쫄 수 있습니다'. 그게 정상입니다.</strong></p></div>
+                <div class="card">
+                    <p>회로설계는 워낙 다양한 산업, 다양한 제품군에서 다 다르게 표현되기 때문에 완전히 겹치는 경험을 찾는 건 현업자도 힘듭니다.</p>
+                    <p style="margin-top:20px; font-weight:bold; font-size:1.2rem; text-align:center;">중요한 건, “그래도 어디서 맞닿을 수 있을까?”를 찾는 연습을 하는 것입니다. <br>그게 바로 Day 2의 핵심 훈련입니다.</p>
+                </div>
+            </section>
+            
+            <section id="s8-summary" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-summary"></use></svg><span>📘 실습에 앞서 강조할 요점 정리</span></h2>
+                <div class="card">
+                     <table class="info-table">
+                         <thead><tr><th>항목</th><th>목표</th></tr></thead>
+                         <tbody>
+                            <tr><td><strong>공고를 읽지 말고 뜯어라</strong></td><td>문장 구조, 동사, 명사, 조건 키워드 단위로 나눠서 분석</td></tr>
+                            <tr><td><strong>모르는 키워드는 무조건 리스트화</strong></td><td>구글링, 이미지 검색, 논문 요약 등으로 정리</td></tr>
+                            <tr><td><strong>모든 키워드는 물리적 동작으로 번역</strong></td><td>‘SerDes’ → 고속 신호 송수신을 위한 직렬화 구조</td></tr>
+                            <tr><td><strong>내 경험과 간접적 연결점 추론</strong></td><td>“난 고속 ADC 실습을 했으니 → LVDS나 clock 설계와 연관 있을 수 있음”</td></tr>
+                         </tbody>
+                     </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const navLinks = document.querySelectorAll('#main-nav a');
+    const sections = document.querySelectorAll('.content-section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                });
+            }
+        });
+    }, { rootMargin: '-30% 0px -70% 0px' });
+
+    sections.forEach(section => { if(section) observer.observe(section); });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetSection = document.querySelector(targetId);
+            if(targetSection){
+                 window.scrollTo({ top: targetSection.offsetTop - 30, behavior: 'smooth' });
+            }
+            if(window.innerWidth <= 992) {
+                document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+            }
+        });
+    });
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    if(mobileMenuButton && sidebar){
+        mobileMenuButton.addEventListener('click', (e) => {
+             e.stopPropagation();
+             const isVisible = sidebar.style.transform === 'translateX(0px)';
+             sidebar.style.transform = isVisible ? 'translateX(-100%)' : 'translateX(0px)';
+        });
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && sidebar.style.transform === 'translateX(0px)') {
+                sidebar.style.transform = 'translateX(-100%)';
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>

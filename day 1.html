@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회로설계 커리어 심층 분석 v3</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css" type="text/css"/>
+    <style>
+        :root {
+            --primary-color: #0052cc;
+            --primary-light-color: #e6efff;
+            --background-color: #f7f8fa; /* A slightly cleaner background */
+            --text-color: #172b4d;
+            --card-bg-color: #ffffff;
+            --accent-color: #0065ff;
+            --light-gray-color: #dfe1e6;
+            --text-gray-color: #505f79;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Paperlogy", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container-fluid {
+            display: flex;
+            width: 100%;
+        }
+
+        #sidebar {
+            background-color: var(--card-bg-color);
+            width: 280px;
+            padding: 24px 8px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            box-shadow: 0 0 25px rgba(23, 43, 77, 0.08);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar-header {
+            padding: 0 16px 16px 16px;
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--light-gray-color);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #main-nav {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        #main-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: var(--text-gray-color);
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+        }
+
+        #main-nav .nav-link:hover, #main-nav .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        #main-nav .nav-link .icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+        }
+
+        #main-nav .nav-link.active .icon, #main-nav .nav-link:hover .icon {
+           opacity: 1;
+           filter: brightness(0) invert(1);
+        }
+
+        main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            padding: 48px;
+        }
+
+        .content-section {
+            max-width: 960px;
+            margin: 0 auto 80px auto;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .content-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .section-title .icon { width: 40px; height: 40px; }
+
+        .section-intro {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: var(--text-gray-color);
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(23, 43, 77, 0.05);
+            border: 1px solid var(--light-gray-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light-color);
+        }
+        .card-header .icon { width: 28px; height: 28px; color: var(--primary-color); }
+
+        .chart-container { position: relative; height: 350px; width: 100%; margin: 20px 0; }
+        
+        .quote-box {
+            background-color: var(--primary-light-color);
+            border-left: 5px solid var(--primary-color);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        .quote-box p {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--text-color);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        @media (max-width: 992px) {
+            main { margin-left: 0; padding: 24px; width: 100%; }
+            #sidebar { transform: translateX(-100%); }
+            .section-title { font-size: 2.2rem; }
+            #mobile-menu-button { display: flex; }
+        }
+        
+        #mobile-menu-button {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            background: var(--card-bg-color);
+            border: 1px solid var(--light-gray-color);
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray-color);
+            font-size: 1rem;
+        }
+        .info-table th, .info-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .info-table thead th {
+            background-color: var(--primary-light-color);
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        .info-table tbody tr:last-child td { border-bottom: none; }
+        .info-table tbody td:first-child { font-weight: 600; }
+        
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+             <symbol id="icon-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></symbol>
+            <symbol id="icon-roadmap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16h16"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10"/><path d="M9 21V9"/></symbol>
+            <symbol id="icon-crossroads" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3.1a9 9 0 0 1 .8 3.9M12 21a9 9 0 0 1-8.2-6.1M4.1 11H12m0-8v8m0 0 3.9-3.9M12 13 8.1 9.1"></path></symbol>
+            <symbol id="icon-industry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 18v-9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9M9 14v-2M15 14v-2M9 10V8M15 10V8"></path></symbol>
+            <symbol id="icon-lab" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M10.42 16.42a2.12 2.12 0 1 1 2.83 0"></path><path d="m14.17 10.17 2.25 2.25"></path><path d="m11.34 18.66.71-.71"></path></symbol>
+            <symbol id="icon-jobs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></symbol>
+            <symbol id="icon-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v0A2.5 2.5 0 0 1 9.5 7v0A2.5 2.5 0 0 1 7 4.5v0A2.5 2.5 0 0 1 9.5 2Z"></path><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v0A2.5 2.5 0 0 0 14.5 7v0A2.5 2.5 0 0 0 17 4.5v0A2.5 2.5 0 0 0 14.5 2Z"></path><path d="M12 18H5a2 2 0 0 1-2-2V7.5a2.5 2.5 0 0 1 2.5-2.5h1a2.5 2.5 0 0 0 2.5-2.5V2"></path><path d="M12 18h7a2 2 0 0 0 2-2V7.5a2.5 2.5 0 0 0-2.5-2.5h-1a2.5 2.5 0 0 1-2.5-2.5V2"></path><path d="M12 18v3"></path><path d="M10 21h4"></path></symbol>
+            <symbol id="icon-atom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><path d="M20.2 20.2c2.04-2.03.02-5.91-2.42-8.35-2.55-2.55-6.2-4.44-8.35-2.42"></path><path d="M3.8 3.8c-2.04 2.03-.02 5.91 2.42 8.35 2.55 2.55 6.2 4.44 8.35 2.42"></path><path d="M20.2 3.8c-2.03-2.04-5.91.02-8.35 2.42-2.55 2.55-4.44 6.2-2.42 8.35"></path><path d="M3.8 20.2c2.03 2.04 5.91-.02 8.35-2.42 2.55-2.55 4.44-6.2 2.42-8.35"></path></symbol>
+            <symbol id="icon-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="9" y1="2" x2="9" y2="22"></line><line x1="15" y1="2" x2="15" y2="22"></line><line x1="2" y1="9" x2="22" y2="9"></line><line x1="2" y1="15" x2="22" y2="15"></line></symbol>
+        </defs>
+    </svg>
+
+    <button id="mobile-menu-button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6H20M4 12H20M4 18H20" stroke="#172b4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+    <div class="container-fluid">
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                <svg class="icon"><use xlink:href="#icon-chip"></use></svg>
+                <span>회로설계 커리어</span>
+            </div>
+            <nav id="main-nav">
+                 <a href="#s1-why" class="nav-link"><svg class="icon"><use xlink:href="#icon-compass"></use></svg><span>1. 선택의 시작점</span></a>
+                 <a href="#s2-how" class="nav-link"><svg class="icon"><use xlink:href="#icon-roadmap"></use></svg><span>2. 일반적인 준비 과정</span></a>
+                 <a href="#s3-path" class="nav-link"><svg class="icon"><use xlink:href="#icon-crossroads"></use></svg><span>3. 진로의 갈림길</span></a>
+                 <a href="#s4-industry" class="nav-link"><svg class="icon"><use xlink:href="#icon-industry"></use></svg><span>4. 산업의 이해</span></a>
+                 <a href="#s5-lab" class="nav-link"><svg class="icon"><use xlink:href="#icon-lab"></use></svg><span>5. 랩실과 산업</span></a>
+                 <a href="#s6-jobs" class="nav-link"><svg class="icon"><use xlink:href="#icon-jobs"></use></svg><span>6. 채용과 산업</span></a>
+            </nav>
+        </aside>
+
+        <main>
+            <section id="s1-why" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-compass"></use></svg><span>왜 ‘회로설계’를 선택하게 되었는가</span></h2>
+                <p class="section-intro">회로설계를 준비하는 대부분의 전자공학도에게 그 시작은 단순한 생각에서 출발합니다. 하지만 그 이면에는 복합적인 심리와 전략적 기대가 섞여 있습니다.</p>
+                <div class="quote-box">
+                    <p>"공정은 왠지 공장 느낌이고, SW는 나랑 안 맞고… 근데 설계는 좀 멋있어 보여."</p>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-header"><svg class="icon"><use xlink:href="#icon-brain"></use></svg>“R&D를 하고 싶다”는 본능적인 지향</h3>
+                    <p>공정이나 테스트는 운영에 가깝고, 설계는 연구개발로 분류됩니다.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-header"><svg class="icon"><use xlink:href="#icon-atom"></use></svg>“코딩보단 하드웨어 사고가 편하다”는 자기 이해</h3>
+                    <p>알고리즘보다 전압과 전류, 소자와 동작 원리가 더 익숙한 사람들</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-header"><svg class="icon"><use xlink:href="#icon-lab"></use></svg>“석사·박사도 가능하고, 연구를 오래할 수 있겠다”는 커리어 기대감</h3>
+                    <p>연구실 → 대학원 → 기업 연구소 → 장기 커리어로 연결되는 구조</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-header"><svg class="icon"><use xlink:href="#icon-compass"></use></svg>“설계는 뭔가 본질을 다룬다”는 막연한 멋짐</h3>
+                    <p>아무것도 없는 회로도를 내가 만들고, 시뮬레이션으로 확인하는 과정 자체가 만족감을 줌</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-header"><svg class="icon" style="color:#f2994a;"><use xlink:href="#icon-jobs"></use></svg>“몸값이 높을 것 같다”는 직감</h3>
+                    <p>인터넷에 검색해 보면 나오는 ‘회로설계 연봉 평균 5,000 이상’, ‘10년차 연봉 1억’ 등의 정보</p>
+                </div>
+            </section>
+
+            <section id="s2-how" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-roadmap"></use></svg><span>일반적인 준비 흐름</span></h2>
+                <p class="section-intro">마음을 정하면, 누구나 비슷한 흐름으로 준비를 시작합니다. 하지만 각 단계는 실제 산업과의 연결고리가 부족한 경우가 많습니다.</p>
+                
+                <div class="card"><h3 class="card-header">학부 전공 수업</h3><p>전자회로, 아날로그/디지털 회로, 신호 및 시스템 등. 대부분 Spice 시뮬레이션이나 기본 계산 중심으로 진행됩니다.</p></div>
+                <div class="card"><h3 class="card-header">기초 실험</h3><p>OPAMP, 필터, BJT, MOS 등 간단한 실습 중심. 대부분 '설계'라기보다는 '동작 확인' 수준에 머뭅니다.</p></div>
+                <div class="card"><h3 class="card-header">과제·프로젝트 경험</h3><p>교수님 성향에 따라 단순 반복 vs 실제 시스템 설계 과제로 나뉩니다. 운 좋으면 논문 기반 설계나 진짜 시뮬레이션 과제를 수행하게 됩니다.</p></div>
+                <div class="card"><h3 class="card-header">학부연구생 / 외부 교육</h3><p>IDEC, 국비 지원, 마이크로칩/ADI/인피니언 등 기업 후원 교육이 있으나, 회로설계 특화된 외부 프로젝트 기회는 매우 드뭅니다.</p></div>
+                <div class="card"><h3 class="card-header">추가 스펙</h3><p>Cadence, Vivado, Verilog, HSPICE, Spectre 등 툴 경험을 확보합니다. 아날로그 회로 설계 과제 수행 경험이 있으면 경쟁력이 증가합니다.</p></div>
+                <div class="quote-box"><p>이 과정을 거쳐 "어느 정도 준비된 것 같다"는 착각도 들지만, 실제로는 대부분 ‘직무와 산업에 대한 연결 없는 기술 훈련’ 수준에 머무릅니다.</p></div>
+            </section>
+            
+            <section id="s3-path" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-crossroads"></use></svg><span>갈림길: 진학 vs. 취업</span></h2>
+                <p class="section-intro">기본 준비 후, 대부분 진학과 취업의 갈림길에 섭니다. 두 길 모두 명확한 전략 없이는 성공하기 어렵습니다.</p>
+
+                <div class="card">
+                    <h3 class="card-header">① 진학 (석사/박사)</h3>
+                    <p>"회로설계는 R&D니까, 석사는 해야 하지 않을까?" 라는 생각과 교수님 추천, 랩실 인턴 경험을 통해 자연스럽게 대학원을 고려하게 됩니다.</p>
+                    <h4 style="margin-top:20px;">대학원 생활의 현실</h4>
+                    <ul>
+                        <li>연구 주제가 산업과 얼마나 연계되는지에 따라 커리어의 질이 결정됩니다.</li>
+                        <li>연구실이 특정 산업만 다루면 진로가 한정될 수 있습니다.</li>
+                        <li>석사 수요는 많지만, 박사 TO는 매우 적습니다 (24년 DS설계 기준 5% 미만).</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-header">② 학부 취업</h3>
+                    <p>당장 취업을 원하지만, 회로설계 직무는 현실적인 어려움이 있습니다.</p>
+                    <h4 style="margin-top:20px;">학부 취업의 현실</h4>
+                    <ul>
+                        <li>공정/설비/테스트 직무보다 TO가 적습니다.</li>
+                        <li>평균 요구 학점이 더 높습니다.</li>
+                        <li>경쟁자 대부분이 대학원 진학자이거나 심화 프로젝트 경험자입니다.</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-header">직무별 TO 및 학점 비교 (삼성전자 '24년 예시)</h3>
+                    <table class="info-table">
+                        <thead><tr><th>직무</th><th>TO 비율</th><th>평균 요구 학점</th></tr></thead>
+                        <tbody>
+                            <tr><td>공정</td><td>약 30%</td><td>평균 3.3 ~ 3.5</td></tr>
+                            <tr><td>설계</td><td>약 8%</td><td>평균 3.7 ~ 3.9</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="chart-container"><canvas id="jobComparisonChart"></canvas></div>
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--light-gray-color);">
+                    <p style="text-align: center; font-weight: bold; color: var(--primary-color);">IDEC 수강생 기준, DS설계 직무 내 최종 합격자의 약 65%가 ‘석사’ 또는 ‘학부연구생+실무형 프로젝트 수행자’임</p>
+                </div>
+            </section>
+
+            <section id="s4-industry" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-industry"></use></svg><span>산업을 알아야 길이 보인다</span></h2>
+                 <p class="section-intro">‘이론’과 ‘기술’만으로는 부족합니다. ‘어디서 이 기술을 쓸 것인가?’에 대한 이해, 즉 산업에 대한 이해가 가장 중요합니다.</p>
+                <div class="quote-box"><p><strong>대부분의 인식:</strong> "회로설계 = 팹리스 = 반도체" → <strong>절반의 진실</strong></p></div>
+
+                <div class="card">
+                    <h3 class="card-header">실제 회로설계 직무가 존재하는 산업 예시</h3>
+                    <table class="info-table">
+                        <thead><tr><th>산업</th><th>대표 기업</th><th>회로설계 예시</th></tr></thead>
+                        <tbody>
+                            <tr><td>반도체 (팹리스/IDM)</td><td>삼성, 하이닉스, 퀄컴, 리벨리온</td><td>디지털/아날로그 IP 설계</td></tr>
+                            <tr><td>방산</td><td>한화시스템, LIG넥스원</td><td>RF/고속 통신 회로, 전력 회로</td></tr>
+                            <tr><td>자동차</td><td>현대모비스, 보쉬</td><td>자율주행용 센서 회로, 전력 변환</td></tr>
+                            <tr><td>통신장비</td><td>HFR, 에이스테크놀로지</td><td>RF/PA/LNA 설계</td></tr>
+                            <tr><td>의료기기</td><td>인바디, 오스템</td><td>센서 증폭, 바이오 신호 회로</td></tr>
+                            <tr><td>AI칩 스타트업</td><td>딥엑스, 모빌린트</td><td>AI 특화 디지털 회로 설계</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <section id="s5-lab" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-lab"></use></svg><span>랩실 선택 = 산업 선택</span></h2>
+                <p class="section-intro">석사 진학 시 랩실 선택은 단순히 연구 주제를 넘어, 나의 커리어가 향할 산업의 방향을 결정하는 중요한 좌표입니다.</p>
+                <div class="card">
+                    <h3 class="card-header">랩실 주제와 연계 산업</h3>
+                    <table class="info-table">
+                         <thead><tr><th>랩실 주제</th><th>연계 산업</th><th>진로 방향</th></tr></thead>
+                        <tbody>
+                            <tr><td>전력 회로 설계</td><td>자동차, 방산, 서버</td><td>전력 반도체</td></tr>
+                            <tr><td>RF 회로</td><td>방산, 통신</td><td>고주파 회로</td></tr>
+                            <tr><td>SAR ADC 설계</td><td>디스플레이, 카메라</td><td>센서 신호처리</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="s6-jobs" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-jobs"></use></svg><span>TO는 산업에서 나온다</span></h2>
+                <p class="section-intro">개인의 스펙보다 중요한 것은 산업의 흐름입니다. 채용 규모(TO)는 산업의 방향성과 수요에 따라 결정됩니다.</p>
+                 <div class="card">
+                    <h3 class="card-header">2024년 주요 산업별 채용 동향</h3>
+                    <ul>
+                        <li><strong>방산업계 대규모 채용:</strong> 한화시스템 50명 이상 채용</li>
+                        <li><strong>차량용 반도체 수요 증가:</strong> 인피니언, 현대모비스 채용 확대</li>
+                        <li><strong>인공지능 스타트업:</strong> AI 칩 설계 수요 증가 (딥엑스, 모빌린트)</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const chartColors = {
+        primary: 'rgba(0, 82, 204, 0.8)',
+        primaryBorder: 'rgba(0, 82, 204, 1)',
+        secondary: 'rgba(80, 95, 121, 0.7)',
+        secondaryBorder: 'rgba(80, 95, 121, 1)',
+    };
+
+    const jobComparisonCtx = document.getElementById('jobComparisonChart');
+    if (jobComparisonCtx) {
+        new Chart(jobComparisonCtx, {
+            type: 'bar',
+            data: {
+                labels: ['공정', '설계'],
+                datasets: [
+                    {
+                        label: 'TO 비율 (%)',
+                        data: [30, 8],
+                        backgroundColor: [chartColors.secondary, chartColors.primary],
+                        yAxisID: 'y',
+                    },
+                    {
+                        label: '평균 학점',
+                        data: [3.4, 3.8],
+                        borderColor: '#ff4757',
+                        type: 'line',
+                        fill: false,
+                        yAxisID: 'y1',
+                        pointBackgroundColor: '#ff4757',
+                        pointRadius: 5
+                    }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y: { position: 'left', title: { display: true, text: 'TO 비율 (%)' }, max: 40 },
+                    y1: { position: 'right', title: { display: true, text: '평균 학점' }, grid: { drawOnChartArea: false }, min: 3.2, max: 4.0 }
+                }
+            }
+        });
+    }
+    
+    const navLinks = document.querySelectorAll('#main-nav a');
+    const sections = document.querySelectorAll('.content-section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                });
+            }
+        });
+    }, { rootMargin: '-30% 0px -70% 0px' });
+
+    sections.forEach(section => { if(section) observer.observe(section); });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetSection = document.querySelector(targetId);
+            if(targetSection){
+                 window.scrollTo({ top: targetSection.offsetTop - 30, behavior: 'smooth' });
+            }
+            if(window.innerWidth <= 992) {
+                document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+            }
+        });
+    });
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    if(mobileMenuButton && sidebar){
+        mobileMenuButton.addEventListener('click', (e) => {
+             e.stopPropagation();
+             const isVisible = sidebar.style.transform === 'translateX(0px)';
+             sidebar.style.transform = isVisible ? 'translateX(-100%)' : 'translateX(0px)';
+        });
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && sidebar.style.transform === 'translateX(0px)') {
+                sidebar.style.transform = 'translateX(-100%)';
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>

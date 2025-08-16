@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>산업 기반 설계 커리어 탐색 실습</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css" type="text/css"/>
+    <style>
+        :root {
+            --primary-color: #0052cc;
+            --primary-light-color: #e6efff;
+            --background-color: #f7f8fa;
+            --text-color: #172b4d;
+            --card-bg-color: #ffffff;
+            --accent-color: #0065ff;
+            --light-gray-color: #dfe1e6;
+            --text-gray-color: #505f79;
+            --success-color: #00875a;
+            --success-light-color: #e3fcef;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Paperlogy", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container-fluid {
+            display: flex;
+            width: 100%;
+        }
+
+        #sidebar {
+            background-color: var(--card-bg-color);
+            width: 280px;
+            padding: 24px 8px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            box-shadow: 0 0 25px rgba(23, 43, 77, 0.08);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar-header {
+            padding: 0 16px 16px 16px;
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--light-gray-color);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #main-nav {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        #main-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: var(--text-gray-color);
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+        }
+
+        #main-nav .nav-link:hover, #main-nav .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        #main-nav .nav-link .icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.8;
+        }
+        
+        #main-nav .nav-link.active .icon, #main-nav .nav-link:hover .icon {
+           opacity: 1;
+           filter: brightness(0) invert(1);
+        }
+
+        main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            padding: 48px;
+        }
+
+        .content-section {
+            max-width: 960px;
+            margin: 0 auto 80px auto;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .content-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .section-title .icon { width: 40px; height: 40px; }
+        
+        .section-subtitle {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+
+        .section-intro {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: var(--text-gray-color);
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(23, 43, 77, 0.05);
+            border: 1px solid var(--light-gray-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light-color);
+        }
+        .card-header .icon { width: 28px; height: 28px; color: var(--primary-color); }
+        
+        .quote-box {
+            background-color: var(--primary-light-color);
+            border-left: 5px solid var(--primary-color);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        .quote-box p {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        .quote-box strong { color: var(--primary-color); }
+
+        .example-box {
+            background-color: #fffbe6;
+            border: 1px solid #ffc107;
+            border-left-width: 5px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .example-box p { margin: 5px 0; }
+
+        .final-submission-box {
+            background-color: var(--success-light-color);
+            border: 1px solid var(--success-color);
+            border-left-width: 5px;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .final-submission-box p {
+            margin: 8px 0;
+            font-size: 1.05rem;
+        }
+        .final-submission-box .check-mark {
+            color: var(--success-color);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 992px) {
+            main { margin-left: 0; padding: 24px; width: 100%; }
+            #sidebar { transform: translateX(-100%); }
+            .section-title { font-size: 2.2rem; }
+            #mobile-menu-button { display: flex; }
+        }
+        
+        #mobile-menu-button {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            background: var(--card-bg-color);
+            border: 1px solid var(--light-gray-color);
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray-color);
+            font-size: 1rem;
+        }
+        .info-table th, .info-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .info-table thead th {
+            background-color: var(--primary-light-color);
+            font-weight: bold;
+            color: var(--text-color);
+            text-align: center;
+        }
+        .info-table tbody tr:last-child td { border-bottom: none; }
+        .info-table tbody td:first-child { font-weight: 600; }
+        .info-table a { color: var(--accent-color); text-decoration: none; }
+        .info-table a:hover { text-decoration: underline; }
+
+        ul.styled-list {
+            list-style: none;
+            padding: 0;
+        }
+        ul.styled-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 10px;
+        }
+        ul.styled-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <symbol id="icon-practice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></symbol>
+            <symbol id="icon-step1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></symbol>
+            <symbol id="icon-step2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+            <symbol id="icon-step3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></symbol>
+            <symbol id="icon-step4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></symbol>
+            <symbol id="icon-step5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></symbol>
+        </defs>
+    </svg>
+
+    <button id="mobile-menu-button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6H20M4 12H20M4 18H20" stroke="#172b4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+    <div class="container-fluid">
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                <svg class="icon"><use xlink:href="#icon-practice"></use></svg>
+                <span>커리어 탐색 실습</span>
+            </div>
+            <nav id="main-nav">
+                 <a href="#s0-goal" class="nav-link"><svg class="icon"><use xlink:href="#icon-practice"></use></svg><span>실습 개요</span></a>
+                 <a href="#s1-industry" class="nav-link"><svg class="icon"><use xlink:href="#icon-step1"></use></svg><span>Step 1. 산업군 도출</span></a>
+                 <a href="#s2-company" class="nav-link"><svg class="icon"><use xlink:href="#icon-step2"></use></svg><span>Step 2. 대표 기업 조사</span></a>
+                 <a href="#s3-select" class="nav-link"><svg class="icon"><use xlink:href="#icon-step3"></use></svg><span>Step 3. 산업/기업 선정</span></a>
+                 <a href="#s4-analyze" class="nav-link"><svg class="icon"><use xlink:href="#icon-step4"></use></svg><span>Step 4. 제품 분석</span></a>
+                 <a href="#s5-keywords" class="nav-link"><svg class="icon"><use xlink:href="#icon-step5"></use></svg><span>Step 5. 역량 키워드</span></a>
+            </nav>
+        </aside>
+
+        <main>
+            <section id="s0-goal" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-practice"></use></svg><span>그래서 지금 우리가 해야 할 것</span></h2>
+                <h3 class="section-subtitle">산업 기반 설계 커리어 탐색 실습 🧭</h3>
+                <div class="quote-box">
+                    <p><strong>이 실습의 목적:</strong> "회로설계는 어디에서 쓰일 수 있는가?"</p>
+                    <p style="margin-top:10px;">이 질문에 대해 <strong>구체적인 산업, 기업, 제품, 회로 맥락까지</strong> 스스로 조사해보는 것이 오늘의 목표입니다. 단순히 ‘설계 직무’를 검색하는 것이 아닙니다. 내가 설계자로서 기여할 수 있는 제품과 기술을 직접 찾아내는 <strong>구조화된 탐색 훈련</strong>입니다.</p>
+                </div>
+            </section>
+            
+            <section id="s1-industry" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step1"></use></svg><span>Step 1. 산업군 도출</span></h2>
+                <p class="section-intro">내가 지금까지 '관심 밖'에 있었던 산업을 구조적으로 바라보는 힘을 기릅니다.</p>
+                <div class="card">
+                    <h3 class="card-header">회로설계가 필요한 산업군 최소 10개 이상 선택</h3>
+                    <p>아래 리스트를 참고하되, 자신이 몰랐던 산업을 중심으로 선택합니다. 산업명만 적는 것이 아니라, 간단한 회로설계 연관성 예상 코멘트도 함께 작성해보세요.</p>
+                    <ul class="styled-list" style="columns: 2; margin-top:20px;">
+                        <li>반도체 (팹리스/IDM)</li> <li>방산</li> <li>자동차</li> <li>통신장비</li> <li>의료기기</li> <li>IoT 디바이스</li> <li>디스플레이/이미징</li> <li>에너지/배터리</li>
+                        <li>로보틱스/드론</li> <li>AI칩 스타트업</li> <li>우주항공</li> <li>스마트가전</li> <li>센서/계측장비</li> <li>국방/위성통신</li> <li>산업용 제어기기</li>
+                    </ul>
+                    <div class="example-box">
+                        <p><strong>예시)</strong></p>
+                        <p><strong>의료기기</strong> → 생체 신호를 증폭하거나 필터링하는 회로 필요할 것 같음</p>
+                        <p><strong>통신장비</strong> → 고주파 증폭 회로, LNA, Mixer 같은 게 쓰일 듯</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="s2-company" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step2"></use></svg><span>Step 2. 대표 기업 조사</span></h2>
+                <p class="section-intro">각 산업 내 실제로 회로설계를 필요로 하는 기업군을 구체적으로 파악합니다.</p>
+                <div class="card">
+                    <h3 class="card-header">각 산업군별 대표 기업 3곳 조사 (총 30개)</h3>
+                    <h4>조사 기준</h4>
+                    <ul class="styled-list">
+                        <li>매출 기준 대표 기업</li>
+                        <li>채용공고에서 ‘설계’, ‘ASIC’, ‘Analog’, ‘IP’, ‘PCB’, ‘EDA’ 등 키워드 사용 기업</li>
+                        <li>산업 내 파급력 있는 중소기업도 포함 가능 (예: 딥엑스, 모빌린트 등)</li>
+                    </ul>
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--light-gray-color);">
+                    <h4>조사 방법</h4>
+                    <ol>
+                        <li><strong>잡플래닛 / 원티드 / 사람인 / 크레딧잡</strong>에 산업 키워드 입력</li>
+                        <li>산업별 <strong>협회 홈페이지</strong> 참고 (예: 한국자동차산업협회, 한국방산협회 등)</li>
+                        <li><strong>뉴스 기사</strong> 검색: "2024 회로설계 채용 + [산업명]", "[산업명] + SoC + 설계" 등</li>
+                        <li><strong>기업 홈페이지</strong> 확인: 채용 공고 / R&D 조직 구조 / 제품 카탈로그</li>
+                    </ol>
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--light-gray-color);">
+                    <h4>기록 방식 (표 형태 권장)</h4>
+                    <table class="info-table">
+                        <thead><tr><th>산업</th><th>기업명</th><th>설계 관련 제품/기술 키워드</th><th>홈페이지 링크</th></tr></thead>
+                        <tbody>
+                            <tr><td>자동차</td><td>현대모비스</td><td>ADAS용 이미지 센서 회로, 전력 모듈</td><td><a href="http://www.mobis.co.kr" target="_blank">www.mobis.co.kr</a></td></tr>
+                            <tr><td>...</td><td>...</td><td>...</td><td>...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="s3-select" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step3"></use></svg><span>Step 3. 산업/기업 선정</span></h2>
+                <p class="section-intro">조사한 내용을 바탕으로 깊이 파고들 3개의 산업과 기업을 선정합니다.</p>
+                <div class="card">
+                    <h3 class="card-header">몰랐던 산업 3개 → 기업 3곳 선정</h3>
+                    <h4>선정 조건</h4>
+                    <ul class="styled-list">
+                        <li>단순히 관심 산업이 아니라 <strong>“기술적으로 생소한 산업”</strong> 중심</li>
+                        <li>(예: 자동차에 관심이 있지만 전력 회로나 차량용 센서에 대한 이해가 없었다면 포함 가능)</li>
+                        <li><strong>반도체/팹리스는 제외</strong> (이미 충분히 노출된 산업이므로)</li>
+                    </ul>
+                     <div class="example-box">
+                        <p><strong>작성 예시)</strong></p>
+                        <p><strong>산업:</strong> 의료기기</p>
+                        <p><strong>선정 이유:</strong> 바이오 회로가 있다는 건 알았지만 구체적으로 어떤 센서에 어떤 회로가 들어가는지는 몰랐음</p>
+                        <p><strong>기업:</strong> 오스템임플란트</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="s4-analyze" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step4"></use></svg><span>Step 4. 제품 분석</span></h2>
+                <p class="section-intro">선정한 기업의 제품을 분석하여 회로설계가 어떻게 기여하는지 구체적인 연결 구조를 파악합니다.</p>
+                <div class="card">
+                    <h3 class="card-header">4-1. 기업의 제품 포트폴리오 조사</h3>
+                     <ul class="styled-list">
+                        <li><strong>방법 1:</strong> 기업 홈페이지 → 제품 탭 확인</li>
+                        <li><strong>방법 2:</strong> IR 자료 / 브로셔 / 기술 소개서 (PDF) 다운로드</li>
+                        <li><strong>방법 3:</strong> 산업 전시회 참가 이력 / 논문 / 백서 검색</li>
+                    </ul>
+                </div>
+                <div class="card">
+                     <h3 class="card-header">4-2. 제품 속 회로 구조 추론</h3>
+                     <p>예를 들어, 이런 방식으로 접근할 수 있습니다.</p>
+                     <table class="info-table">
+                         <thead><tr><th>기업</th><th>대표 제품</th><th>예상 회로 블록</th><th>설계 관여 지점</th></tr></thead>
+                         <tbody>
+                            <tr><td>한화시스템</td><td>위성 통신 단말</td><td>RF front-end, PA, LNA</td><td>송수신 모듈 내 아날로그 설계</td></tr>
+                            <tr><td>오스템</td><td>디지털 X-ray</td><td>고전압 제어 회로, ADC</td><td>센서 후단 증폭 및 변환 회로</td></tr>
+                            <tr><td>리벨리온</td><td>AI 추론 칩</td><td>MAC array, SRAM</td><td>디지털 회로, 저전력 설계</td></tr>
+                         </tbody>
+                     </table>
+                </div>
+                 <div class="card">
+                     <h3 class="card-header">4-3. 기술 자료 검색 키워드 제안 (필수)</h3>
+                     <table class="info-table">
+                         <thead><tr><th>검색 목적</th><th>추천 키워드</th></tr></thead>
+                         <tbody>
+                            <tr><td>제품 구조</td><td>"[제품명] block diagram", "[제품명] internal architecture"</td></tr>
+                            <tr><td>회로 관여 파트</td><td>"[제품명] + analog front end", "power management IC in [제품명]"</td></tr>
+                            <tr><td>기업 기술백서</td><td>"[기업명] + whitepaper", "IR 자료", "기술 브로셔"</td></tr>
+                         </tbody>
+                     </table>
+                </div>
+            </section>
+
+            <section id="s5-keywords" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step5"></use></svg><span>Step 5. 역량 키워드 정리</span></h2>
+                <p class="section-intro">(선택 사항) 해당 산업에서 요구되는 구체적인 설계 역량 키워드를 정리하여 자신의 경험과 연계할 단서를 찾습니다.</p>
+                <div class="card">
+                    <h3 class="card-header">예시: 자율주행 산업</h3>
+                    <p><strong>회로 설계 관여 역량 키워드:</strong></p>
+                    <ul class="styled-list">
+                        <li><strong>ADC</strong> (센서 → 디지털 변환)</li>
+                        <li><strong>LVDS, SerDes</strong> (고속 직렬 통신)</li>
+                        <li><strong>PMIC</strong> (전원 관리 IC)</li>
+                        <li><strong>High-speed layout</strong> (PCB 레벨)</li>
+                    </ul>
+                </div>
+                
+                <h3 class="section-subtitle">최종 제출 예시 (요약 포맷)</h3>
+                <div class="final-submission-box">
+                    <p><span class="check-mark">✔</span><strong>조사 산업:</strong> 의료기기</p>
+                    <p><span class="check-mark">✔</span><strong>선정 이유:</strong> 생체 신호를 다룬다는 건 알았지만 회로 구조에 대한 이해는 부족</p>
+                    <p><span class="check-mark">✔</span><strong>기업:</strong> 오스템임플란트</p>
+                    <p><span class="check-mark">✔</span><strong>제품:</strong> 디지털 엑스레이</p>
+                    <p><span class="check-mark">✔</span><strong>조사 결과 요약:</strong><br> - 제품 내 고전압 회로, ADC, 증폭기 존재<br> - 회로설계는 센서 후단 처리 및 영상 신호 보정에 관여함</p>
+                    <p><span class="check-mark">✔</span><strong>확인 자료:</strong> 홈페이지 브로셔 + 뉴스 기사 + 기술 소개서 PDF</p>
+                    <p><span class="check-mark">✔</span><strong>내가 연관 지을 수 있는 회로 키워드:</strong> HV power, ADC, op-amp filtering</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const navLinks = document.querySelectorAll('#main-nav a');
+    const sections = document.querySelectorAll('.content-section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                });
+            }
+        });
+    }, { rootMargin: '-30% 0px -70% 0px' });
+
+    sections.forEach(section => { if(section) observer.observe(section); });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetSection = document.querySelector(targetId);
+            if(targetSection){
+                 window.scrollTo({ top: targetSection.offsetTop - 30, behavior: 'smooth' });
+            }
+            if(window.innerWidth <= 992) {
+                document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+            }
+        });
+    });
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    if(mobileMenuButton && sidebar){
+        mobileMenuButton.addEventListener('click', (e) => {
+             e.stopPropagation();
+             const isVisible = sidebar.style.transform === 'translateX(0px)';
+             sidebar.style.transform = isVisible ? 'translateX(-100%)' : 'translateX(0px)';
+        });
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && sidebar.style.transform === 'translateX(0px)') {
+                sidebar.style.transform = 'translateX(-100%)';
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>

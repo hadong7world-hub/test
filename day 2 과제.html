@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2: 챌린지 실습 과제</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/subsets/Paperlogy-dynamic-subset.css" type="text/css"/>
+    <style>
+        :root {
+            --primary-color: #0052cc;
+            --primary-light-color: #e6efff;
+            --background-color: #f7f8fa;
+            --text-color: #172b4d;
+            --card-bg-color: #ffffff;
+            --accent-color: #0065ff;
+            --light-gray-color: #dfe1e6;
+            --text-gray-color: #505f79;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: "Paperlogy", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container-fluid { display: flex; width: 100%; }
+
+        #sidebar {
+            background-color: var(--card-bg-color);
+            width: 280px;
+            padding: 24px 8px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            box-shadow: 0 0 25px rgba(23, 43, 77, 0.08);
+            transition: transform 0.3s ease-in-out;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar-header {
+            padding: 0 16px 16px 16px;
+            font-size: 1.6em;
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--light-gray-color);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #main-nav { flex-grow: 1; overflow-y: auto; }
+
+        #main-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: var(--text-gray-color);
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+        }
+
+        #main-nav .nav-link:hover, #main-nav .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        #main-nav .nav-link .icon { width: 20px; height: 20px; opacity: 0.8; }
+        #main-nav .nav-link.active .icon, #main-nav .nav-link:hover .icon {
+           opacity: 1;
+           filter: brightness(0) invert(1);
+        }
+
+        main {
+            margin-left: 280px;
+            width: calc(100% - 280px);
+            padding: 48px;
+        }
+
+        .content-section {
+            max-width: 960px;
+            margin: 0 auto 80px auto;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--light-gray-color);
+        }
+        .content-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .section-title .icon { width: 40px; height: 40px; }
+        
+        .section-intro {
+            font-size: 1.25rem;
+            line-height: 1.7;
+            color: var(--text-gray-color);
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background-color: var(--card-bg-color);
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(23, 43, 77, 0.05);
+            border: 1px solid var(--light-gray-color);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary-light-color);
+        }
+        .card-header .icon { width: 28px; height: 28px; color: var(--primary-color); }
+        
+        .quote-box {
+            background-color: var(--primary-light-color);
+            border-left: 5px solid var(--primary-color);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        .quote-box p { margin: 0; font-size: 1.2rem; font-weight: 500; color: var(--text-color); line-height: 1.6; }
+        .quote-box strong { color: var(--primary-color); }
+        
+        .prompt-box {
+            background-color: #f3f3f3;
+            border: 1px dashed var(--text-gray-color);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1rem;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        @media (max-width: 992px) {
+            main { margin-left: 0; padding: 24px; width: 100%; }
+            #sidebar { transform: translateX(-100%); }
+            .section-title { font-size: 2.2rem; }
+            #mobile-menu-button { display: flex; }
+        }
+        
+        #mobile-menu-button {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1001;
+            background: var(--card-bg-color);
+            border: 1px solid var(--light-gray-color);
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray-color);
+            font-size: 1rem;
+        }
+        .info-table th, .info-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray-color);
+            vertical-align: top;
+        }
+        .info-table thead th {
+            background-color: var(--primary-light-color);
+            font-weight: bold;
+            color: var(--text-color);
+            text-align: center;
+        }
+        .info-table tbody tr:last-child td { border-bottom: none; }
+        .info-table tbody td:first-child { font-weight: 600; }
+        .info-table code {
+            background: #eee;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute">
+        <defs>
+            <symbol id="icon-goal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></symbol>
+            <symbol id="icon-step1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></symbol>
+            <symbol id="icon-step2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+            <symbol id="icon-step3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></symbol>
+            <symbol id="icon-step4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></symbol>
+            <symbol id="icon-step5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></symbol>
+        </defs>
+    </svg>
+
+    <button id="mobile-menu-button">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="#172b4d" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="container-fluid">
+        <aside id="sidebar">
+            <div id="sidebar-header">
+                <svg class="icon"><use xlink:href="#icon-goal"></use></svg>
+                <span>Day 2: 챌린지 과제</span>
+            </div>
+            <nav id="main-nav">
+                 <a href="#s0-goal" class="nav-link"><svg class="icon"><use xlink:href="#icon-goal"></use></svg><span>과제 목표</span></a>
+                 <a href="#s1-collect" class="nav-link"><svg class="icon"><use xlink:href="#icon-step1"></use></svg><span>STEP 1. 공고 수집</span></a>
+                 <a href="#s2-extract" class="nav-link"><svg class="icon"><use xlink:href="#icon-step2"></use></svg><span>STEP 2. 키워드 추출</span></a>
+                 <a href="#s3-study" class="nav-link"><svg class="icon"><use xlink:href="#icon-step3"></use></svg><span>STEP 3. 키워드 스터디</span></a>
+                 <a href="#s4-connect" class="nav-link"><svg class="icon"><use xlink:href="#icon-step4"></use></svg><span>STEP 4. 경험 연결</span></a>
+                 <a href="#s5-submit" class="nav-link"><svg class="icon"><use xlink:href="#icon-step5"></use></svg><span>STEP 5. 결과 정리</span></a>
+            </nav>
+        </aside>
+
+        <main>
+            <section id="s0-goal" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-goal"></use></svg><span>🧠 Day 2 챌린지 실습 과제</span></h2>
+                <p class="section-intro">“채용공고 속 키워드를 해석하고, 내 회로설계 경험과 기술적으로 연결하라”</p>
+                <div class="card">
+                    <h3 class="card-header">🎯 Day 2의 핵심 목표</h3>
+                    <p>실제 채용공고에서 기술 중심 키워드를 추출하고, 그 키워드를 직무 맥락에서 해석하며, 모르는 키워드에 대해 스스로 스터디하고, 내 회로설계 경험과 기술적으로 연결해봅니다.</p>
+                    <p>이 전 과정을 GPT를 활용하여 <strong>언어 → 기술 → 경험</strong>으로 번역하는 훈련을 합니다.</p>
+                </div>
+            </section>
+            
+            <section id="s1-collect" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step1"></use></svg><span>STEP 1. 채용공고 수집 (과거 공고 포함)</span></h2>
+                <div class="card">
+                    <h3 class="card-header">📌 목표</h3>
+                    <ul style="list-style-type: disc; padding-left: 20px;">
+                        <li>Day 1에서 선택한 산업 중 <strong>3개 산업</strong> 선택</li>
+                        <li>각 산업별 대표 기업 1곳씩 → <strong>총 3개 기업</strong></li>
+                        <li>각 기업의 채용공고를 <strong>2건 이상</strong> 수집 (신입/경력/인턴 무관)</li>
+                        <li><strong>최소 6건 이상</strong> 채용공고 확보</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3 class="card-header">📌 수집 경로 & 키워드</h3>
+                    <table class="info-table">
+                        <thead><tr><th>채널</th><th>사용법 예시</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Google</strong></td><td><code>"기업명" + "회로설계" + "채용"</code>, <code>"회사명" + "analog designer job description"</code></td></tr>
+                            <tr><td><strong>원티드, 사람인, 잡플래닛</strong></td><td><code>회로설계</code>, <code>ASIC</code>, <code>Analog</code>, <code>IP</code>, <code>PCB</code>, <code>Mixed-Signal</code> 등 키워드 검색</td></tr>
+                            <tr><td><strong>회사 홈페이지</strong></td><td>인재채용 페이지 > R&D 직무 공고 / 조직 구조도 / 우대사항 확인</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h3 class="card-header">📌 수집 정리 예시</h3>
+                     <table class="info-table">
+                        <thead><tr><th>산업</th><th>기업명</th><th>공고 제목</th><th>연도</th><th>구분</th><th>링크</th></tr></thead>
+                        <tbody>
+                            <tr><td>자율주행</td><td>현대모비스</td><td>자율주행 전장회로설계</td><td>2023</td><td>신입</td><td>(URL)</td></tr>
+                            <tr><td>의료기기</td><td>오스템임플란트</td><td>RF 회로설계 엔지니어</td><td>2022</td><td>경력</td><td>(URL)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="s2-extract" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step2"></use></svg><span>STEP 2. 채용공고 키워드 추출 – 문장을 기술 단위로 분해하라</span></h2>
+                <p class="section-intro">채용공고 속 문장을 ‘줄 단위’가 아니라 ‘기술 단위’로 분해해 분석합니다. 대부분의 공고는 한 문장 안에 회로 유형, 시뮬레이션, 검증 조건, 툴 경험을 복합적으로 포함하고 있습니다. 문장을 그대로 이해하려 하지 말고, 설계 목적과 행위 단위로 쪼개야 합니다.</p>
+                <div class="card">
+                     <h3 class="card-header">📌 분해 대상: 공고 내 다음 영역</h3>
+                     <ul style="list-style-type: disc; padding-left: 20px;">
+                         <li>담당 업무 (Responsibilities)</li>
+                         <li>자격 요건 (Requirements)</li>
+                         <li>우대사항 (Preferred / Plus)</li>
+                     </ul>
+                </div>
+                <div class="card">
+                    <h3 class="card-header">📌 분해 방식 예시</h3>
+                    <div class="quote-box" style="margin-top:0;">
+                        <p><strong>[원문 문장]</strong> <code>Design low-jitter PLL circuits considering PVT variation and floorplan constraints</code></p>
+                    </div>
+                    <p><strong>→ 기술 분해</strong></p>
+                    <ol>
+                        <li>PLL 설계 (회로 구조)</li>
+                        <li>low-jitter 특성 확보 (성능 목표)</li>
+                        <li>PVT variation 고려 (시뮬레이션 조건)</li>
+                        <li>floorplan 제약 고려 (layout-aware design)</li>
+                    </ol>
+                    <table class="info-table">
+                         <thead><tr><th>원문 문장</th><th>키워드 ①</th><th>키워드 ②</th><th>키워드 ③</th><th>키워드 ④</th></tr></thead>
+                         <tbody>
+                            <tr><td><code>Design low-jitter PLL…</code></td><td>PLL</td><td>low-jitter</td><td>PVT variation</td><td>floorplan</td></tr>
+                         </tbody>
+                    </table>
+                </div>
+                 <div class="card">
+                    <h3 class="card-header">📌 키워드 분해 기준</h3>
+                    <ul style="list-style-type: none; padding-left: 0;">
+                        <li><strong>회로 구조:</strong> PLL, ADC, LNA, buffer, SerDes…</li>
+                        <li><strong>성능 조건:</strong> low-jitter, low-power, high CMRR, high-speed</li>
+                        <li><strong>설계 환경/제약:</strong> PVT, process corners, SI/PI, ESD protection</li>
+                        <li><strong>툴/기법:</strong> Spectre, Virtuoso, IBIS, EM simulation</li>
+                    </ul>
+                    <p>이 과정을 거쳐야 다음 Step에서 각 키워드를 ‘내 언어로 번역’할 수 있습니다.</p>
+                </div>
+            </section>
+            
+            <section id="s3-study" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step3"></use></svg><span>STEP 3. 모르는 키워드 정리 및 스터디 – 낯선 기술을 내 것으로 만들기</span></h2>
+                <p class="section-intro">"모르면 포기하는 게 아니라, 해석하고 익히는 게 실력이다." 채용공고에서 추출한 모르는 키워드/용어/툴/표현에 대해 ‘읽고 외우기’가 아닌 실제 회로 내 위치와 기능을 이해하는 것이 이 단계의 핵심 목표입니다.</p>
+                 <div class="card">
+                    <h3 class="card-header">📍 수강생이 흔히 겪는 문제</h3>
+                     <ul style="list-style-type: '❓'; padding-left: 20px;">
+                        <li>“IBIS? 이거는 내가 배우지 않았는데?”</li>
+                        <li>“PVT variation 고려한 설계라고? 무슨 말인지 모르겠음…”</li>
+                        <li>“Spectre 툴? 어디에 쓰는 건데?”</li>
+                    </ul>
+                    <p>→ 이대로 넘어가면 <strong>‘내 경험과 매칭이 안 된다’</strong>는 판단으로 이어집니다.</p>
+                    <p>→ 그래서 반드시 <strong>“어떤 회로에서, 왜 필요하며, 어떻게 설계에 연결되는지”</strong>를 해석해야 합니다.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-header">🧩 기술 키워드 탐색 루트맵</h3>
+                     <table class="info-table">
+                        <thead><tr><th>단계</th><th>접근 방식</th><th>수단 및 도구</th><th>핵심 행동</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>1단계: 기초 탐색</strong></td><td>개념적 정의 + 키워드 맥락 파악</td><td>GPT, Wikipedia, Youtube, X (Twitter)</td><td>키워드 정의 + 어디에 쓰는지 전체 구조 이해</td></tr>
+                            <tr><td><strong>2단계: 회로 수준 해석</strong></td><td>회로 내 위치 파악 + 동작 원리 추적</td><td>Google 이미지 검색, block diagram 검색, 기술 블로그</td><td>어떤 모듈에 들어가는지, 블록 내 역할 파악</td></tr>
+                            <tr><td><strong>3단계: 제품 연계 & 검증</strong></td><td>제품 속 활용 + 시뮬레이션 기법</td><td>데이터시트, Whitepaper, 회사 자료</td><td>어떻게 검증하는지, 어떤 성능을 좌우하는지 파악</td></tr>
+                        </tbody>
+                     </table>
+                </div>
+                <div class="card">
+                     <h3 class="card-header">🛠️ 구체적 스터디 방법 정리</h3>
+                     
+                     <h4>🔎 ① GPT를 활용한 기초 해석</h4>
+                     <p><strong>프롬프트 예시:</strong></p>
+                     <div class="prompt-box">"SerDes 회로가 정확히 어떤 구조이며, 어디에 쓰이는지 알려줘."</div>
+                     <div class="prompt-box">"PVT variation을 고려한 설계가 왜 필요한지, 어떤 회로에 적용되는지 설명해줘."</div>
+                     <p><strong>추가 팁:</strong> <code>"Beginner 입장에서 쉽게 설명해줘."</code>, <code>"Analog 회로 기준으로 설명해줘."</code> 와 같이 조건을 추가하여 원하는 답변을 얻으세요.</p>
+                     
+                     <hr style="margin: 25px 0; border: none; border-top: 1px dashed var(--light-gray-color);">
+
+                     <h4>🌐 ② Google 이미지 검색 – “Block Diagram” 필수 활용</h4>
+                     <p><strong>검색어 예시:</strong> <code>"CMRR op amp block diagram"</code>, <code>"LDO regulator architecture diagram"</code><br>→ 키워드를 외우는 게 아니라, 어디에 들어가는지 시각적으로 인식하는 것이 목적입니다.</p>
+
+                     <hr style="margin: 25px 0; border: none; border-top: 1px dashed var(--light-gray-color);">
+                     
+                     <h4>📄 ③ 기술 블로그/뉴스/데이터시트 – 실제 적용사례로 연동</h4>
+                     <p><strong>검색 키워드 예시:</strong> <code>"IBIS model use case site:analog.com"</code>, <code>"LVDS SerDes 실무 설계"</code><br>→ 데이터시트에서는 <strong>Application, Functional Block Diagram</strong> 항목을 우선 확인하고, 기술 블로그에서는 설계 트렌드와 제품 적용 맥락을 파악합니다.</p>
+                </div>
+                <div class="card">
+                    <h3 class="card-header">📋 스터디 정리표 템플릿 (제공 양식)</h3>
+                     <table class="info-table">
+                         <thead><tr><th>키워드</th><th>내가 해석한 정의</th><th>회로 내 위치/모듈</th><th>제품 예시</th><th>시뮬레이션 기법</th><th>학습 필요도</th></tr></thead>
+                         <tbody>
+                            <tr><td>LVDS</td><td>Low Voltage Differential Signaling</td><td>고속 IO, SerDes 송수신</td><td>Display 패널, Camera</td><td>Signal Integrity, Eye Diagram</td><td>중</td></tr>
+                            <tr><td>PVT variation</td><td>공정/온도/전압 변동에 대한 내성</td><td>Analog IP, SRAM, PLL</td><td>AP 내부 아날로그 블록</td><td>PVT corner sim, Monte Carlo</td><td>상</td></tr>
+                         </tbody>
+                     </table>
+                     <h4>🤖 GPT로 정리표 자동 채우기 예시</h4>
+                     <p><strong>키워드:</strong> LDO regulator</p>
+                     <p><strong>질문:</strong> “LDO 레귤레이터는 어떤 회로에서 쓰이며, 어떤 블록에 들어가고, 어떤 검증 시뮬레이션이 필요한가요?” → GPT 답변을 요약하여 표에 정리합니다.</p>
+                </div>
+            </section>
+<section id="s4-connect" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step4"></use></svg><span>STEP 4. 내 경험과 연결하기</span></h2>
+                <p class="section-intro">"낯선 직무와 내 경험을 연결하는 역방향 추론법"을 사용하여, STEP 2~3에서 정리한 키워드 및 직무 설명을 바탕으로 내가 해봤던 실습, 과제, 인턴, 강의 내용을 회로 구조, 설계 사고 방식, 설계 흐름 차원에서 연결합니다.</p>
+                <div class="card">
+                    <h3 class="card-header">✅ 실습 프레임</h3>
+                    <div class="info-table" style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>직무 키워드</th><th>이 키워드가 의미하는 실제 업무</th><th>내가 해본 경험</th><th>연결 논리</th></tr></thead>
+                            <tbody>
+                                <tr><td>PLL Loop Filter 설계</td><td>아날로그 주파수 합성기 내 loop 안정성 확보</td><td>RC 회로 주파수 응답 실험</td><td>2차 회로의 위상 특성 설계와 피드백 안정화 공통점</td></tr>
+                                <tr><td>scan chain 구성</td><td>DFT 설계에서 shift register 구조 구성</td><td>Verilog로 8비트 시리얼-패럴렐 레지스터 구현</td><td>shift 구조 설계/검증 흐름 유사</td></tr>
+                                <tr><td>PDN IR Drop Simulation</td><td>전원망에서 IR drop 최소화를 위한 시뮬레이션</td><td>전원 분배 PCB 실습에서 3.3V 안정성 검토</td><td>전류 흐름과 전압 강하 문제 접근 유사</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 class="card-header">📁 [예시 A] 아날로그 회로설계</h3>
+                    <p><strong>🔸 채용 키워드 예:</strong> "Loop Filter 설계", "Settling Time 최적화", "High PSRR LDO"</p>
+                    <table class="info-table">
+                         <tbody>
+                            <tr><td><strong>직무 키워드</strong></td><td>Loop Filter, PSRR, Common Mode Feedback</td></tr>
+                            <tr><td><strong>내 경험</strong></td><td>Differential Amplifier Gain 조절 실험, Current Mirror Bias 구성</td></tr>
+                            <tr><td><strong>GPT 활용 예시</strong></td><td>“Loop Filter의 역할은?”, “Gain 조절이 loop stability와 어떤 관계가 있는가?”</td></tr>
+                            <tr><td><strong>연결 논리</strong></td><td>Gain-Phase trade-off 경험 → 안정성 개념 학습<br>바이어스 설계에서 current source 구성 → PSRR 고려와 연결</td></tr>
+                         </tbody>
+                    </table>
+                     <h4>🧪 실제 회로 과제에서의 전환</h4>
+                     <ul style="padding-left: 20px;">
+                         <li>단순 op-amp Gain 조절 실험 → loop 내 phase margin 관점으로 해석</li>
+                         <li>Vref의 변화에 따른 출력 안정성 관찰 → PSRR 민감도 개념으로 확장</li>
+                     </ul>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-header">📁 [예시 B] 디지털 회로설계</h3>
+                    <p><strong>🔸 채용 키워드 예:</strong> "Scan Chain", "DFT Insertion", "Clock Gating", "SoC Integration"</p>
+                    <table class="info-table">
+                         <tbody>
+                            <tr><td><strong>직무 키워드</strong></td><td>scan chain, clock gating, synthesis constraints</td></tr>
+                            <tr><td><strong>내 경험</strong></td><td>Verilog로 만든 시리얼 레지스터, Clock Divider 회로</td></tr>
+                            <tr><td><strong>GPT 활용 예시</strong></td><td>“DFT scan chain이란 무엇이고, 왜 필요한가?”<br>“내가 만든 시리얼 레지스터는 scan 구조와 어떤 점이 유사한가?”</td></tr>
+                            <tr><td><strong>연결 논리</strong></td><td>shift register 설계 → scan 구조의 논리적 기반<br>clock control → clock gating power saving 구조로 연결</td></tr>
+                         </tbody>
+                    </table>
+                     <h4>🧪 실제 프로젝트 전환 예시</h4>
+                     <ul style="padding-left: 20px;">
+                         <li>FSM 설계에서 idle 상태 제어 → power gating concept 확장</li>
+                         <li>시뮬레이션에서 메모리 매핑 → testbench 활용 개념 연결</li>
+                     </ul>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-header">📁 [예시 C] 하드웨어 설계 (PCB, 전원, Layout 등)</h3>
+                    <p><strong>🔸 채용 키워드 예:</strong> "IR Drop 분석", "Signal Integrity Simulation", "Decoupling Cap 최적화"</p>
+                    <table class="info-table">
+                         <tbody>
+                            <tr><td><strong>직무 키워드</strong></td><td>PDN simulation, via placement, impedance matching</td></tr>
+                            <tr><td><strong>내 경험</strong></td><td>2-layer PCB 제작 실습, 전원 noise 측정 실험</td></tr>
+                            <tr><td><strong>GPT 활용 예시</strong></td><td>“Decoupling capacitor placement가 noise suppression에 미치는 영향은?”<br>“내가 실습한 PCB의 전원 noise 특성을 어떻게 구조화해볼 수 있을까?”</td></tr>
+                            <tr><td><strong>연결 논리</strong></td><td>전원 안정화 → IR drop의 원리적 이해<br>Capacitor 위치와 routing path 분석 → 실제 board layout 사고와 연결</td></tr>
+                         </tbody>
+                    </table>
+                     <h4>🧪 실무 수준 확장 예시</h4>
+                     <ul style="padding-left: 20px;">
+                         <li>3.3V LDO 출력 불안정성 분석 → load transient 관점에서 접근</li>
+                         <li>Analog routing 시 길이 제한 조건 고려 → SI simulation 사고로 확장</li>
+                     </ul>
+                </div>
+
+                <div class="quote-box">
+                    <p><strong>🧠 핵심 메시지</strong><br>내가 지금까지 한 경험은 작고 단순할 수 있다. 하지만 그 구조와 논리를 해석하는 방식만 바꾸면, 현업에서 요구하는 고난도 키워드와도 충분히 연결할 수 있다.</p>
+                </div>
+                 <div class="card">
+                    <h3 class="card-header">📋 실습 예시 작성표 (양식 제공 예정)</h3>
+                     <table class="info-table">
+                        <thead><tr><th>키워드</th><th>설명</th><th>내가 한 경험</th><th>구조적 연결 포인트</th><th>GPT로 추론한 해석</th></tr></thead>
+                        <tbody>
+                            <tr><td>Loop Filter</td><td>피드백 안정화 필터</td><td>op-amp gain 조절</td><td>Phase margin 개념</td><td>Feedback 시스템 해석</td></tr>
+                            <tr><td>Clock Gating</td><td>클럭 제어 기반 전력 최적화</td><td>FSM에서 idle 상태 정의</td><td>gating 조건과 유사</td><td>동작 조건 분기 해석</td></tr>
+                            <tr><td>PDN IR Drop</td><td>전원망 전압 강하 분석</td><td>PCB 전원 불안정 측정</td><td>current path 해석</td><td>PDN 모델 접근</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <section id="s5-submit" class="content-section">
+                <h2 class="section-title"><svg class="icon"><use xlink:href="#icon-step5"></use></svg><span>STEP 5. 전체 결과 정리</span></h2>
+                 <p class="section-intro">“단편적 분석이 아니라, 구조화된 인사이트로 마무리하라”</p>
+                 <div class="card">
+                    <h3 class="card-header">🎯 이 단계의 목표</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>지금까지 수행한 분석, 탐색, 스터디, 연결을 하나의 문서/슬라이드/시각적 구조로 통합</li>
+                        <li>향후 자소서, 포트폴리오, 인터뷰에서 활용할 수 있도록 내 언어와 논리 구조로 정리</li>
+                        <li>직무 언어 ↔ 나의 언어 간 번역 능력을 최종 점검</li>
+                    </ul>
+                 </div>
+                 <div class="card">
+                    <h3 class="card-header">📌 제출 형식: 2가지 중 선택 (혼합 가능)</h3>
+                    <h4>🧩 포맷 ① 슬라이드 기반 요약 (포트폴리오/피티형)</h4>
+                    <table class="info-table">
+                        <thead><tr><th>슬라이드 번호</th><th>제목</th><th>작성 내용</th></tr></thead>
+                        <tbody>
+                            <tr><td>Slide 1</td><td>산업 및 기업 요약</td><td>Day1에서 조사한 10개 산업 및 3개 선택 기업, 주요 제품 정리</td></tr>
+                            <tr><td>Slide 2</td><td>채용공고 핵심 키워드 분석</td><td>3개 기업의 채용공고 요약 + 기술 키워드 표</td></tr>
+                            <tr><td>Slide 3</td><td>낯선 기술 키워드 정리</td><td>생소했던 키워드 정의, 사용 맥락, GPT 답변, 참조 링크</td></tr>
+                            <tr><td>Slide 4</td><td>기술 스터디 정리 시트</td><td>블록다이그램, 동작 원리 요약, 학습 정리자료 (직접 그린 회로도 포함)</td></tr>
+                            <tr><td>Slide 5</td><td>내 경험과의 연결표</td><td>내 프로젝트/실험/인턴과 공고 키워드 간 연관성 매핑</td></tr>
+                            <tr><td>Slide 6</td><td>역방향 GPT 질의응답</td><td>“내가 이런 걸 해봤는데, 이 키워드랑 연결될 수 있나요?” 질문-응답 기록</td></tr>
+                            <tr><td>Slide 7</td><td>인사이트 요약 + 보완 리스트</td><td>내가 부족한 부분, 향후 학습 로드맵, 연결 가능한 챌린지나 강의</td></tr>
+                        </tbody>
+                    </table>
+                    <p><strong>🔧 툴 추천:</strong> Google Slides, Notion, Miro, PPT, Canva</p>
+                 </div>
+                 <div class="card">
+                     <h3 class="card-header">🧩 포맷 ② 표 기반 문서 (보고서 스타일, Notion/Markdown/PDF)</h3>
+                     <div class="prompt-box" style="background-color: #fff; font-family: inherit; font-size: 1rem;">
+                        <strong>■ 분석 산업/기업</strong><br>
+                        - 산업: 자동차 / 국방 / 반도체 IP<br>
+                        - 기업: 현대모비스 / LIG넥스원 / ADTechnology<br><br>
+                        <strong>■ 주요 제품 및 관련 회로</strong><br>
+                        - 현대모비스: Vision Sensor → SerDes, LVDS<br>
+                        - LIG넥스원: RF 통신 모듈 → LNA, 믹서, PLL<br>
+                        - ADT: DDR PHY → High-Speed I/O, PLL, DFE<br><br>
+                        <strong>■ 채용공고 키워드</strong><br>
+                        - ESD Protection, IBIS Model, Signal Integrity, Power Domain Separation<br><br>
+                        <strong>■ 모르는 기술 키워드</strong><br>
+                        <table class="info-table" style="font-size: 0.9rem;">
+                            <thead><tr><th>키워드</th><th>정의</th><th>현업 사용 맥락</th><th>나의 질문</th><th>GPT 요약</th></tr></thead>
+                            <tbody><tr><td>IBIS Model</td><td>신호 무결성 시뮬레이션용 모델</td><td>SerDes/DDR에서 파형 검증에 사용</td><td>IBIS와 SPICE 차이가 뭐예요?</td><td>"IBIS는 신호 레벨, SPICE는 회로 레벨입니다."</td></tr></tbody>
+                        </table>
+                        <strong>■ 스터디 정리</strong><br>
+                        - ESD 보호 회로 블록도 직접 그림<br>
+                        - Power Integrity 개념도 (Decap, LDO 포함)<br>
+                        - 참고자료: TI Application Note, Synopsys Blog 등<br><br>
+                        <strong>■ 내 경험 연결</strong><br>
+                        - FPGA보드 LVDS 설정 실험 → SerDes<br>
+                        - 영상처리 프로젝트 LVDS 연동 → Signal Integrity<br>
+                        - 수동소자 스펙 비교 실험 → ESD Selection 경험<br><br>
+                        <strong>■ 역방향 GPT 질문</strong><br>
+                        - “제가 FPGA에서 I/O 전압 설정했는데 Power Integrity 설계와 연관 있나요?”<br>
+                        → GPT: "전압 안정성 확보와 Noise Margin 확보는 직접적 연관 있음"<br><br>
+                        <strong>■ 인사이트 및 보완 방향</strong><br>
+                        - 신호 무결성, IBIS 등은 실제 실습 경험 필요<br>
+                        - LNA 설계 트랙은 챌린지 이후에 학습 필요<br>
+                        - 기초가 있던 실험도 전문적 시야로 재해석 가능
+                     </div>
+                 </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const navLinks = document.querySelectorAll('#main-nav a');
+    const sections = document.querySelectorAll('.content-section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                });
+            }
+        });
+    }, { rootMargin: '-30% 0px -70% 0px' });
+
+    sections.forEach(section => { if(section) observer.observe(section); });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetSection = document.querySelector(targetId);
+            if(targetSection){
+                 window.scrollTo({ top: targetSection.offsetTop - 30, behavior: 'smooth' });
+            }
+            if(window.innerWidth <= 992) {
+                document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+            }
+        });
+    });
+
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    if(mobileMenuButton && sidebar){
+        mobileMenuButton.addEventListener('click', (e) => {
+             e.stopPropagation();
+             const isVisible = sidebar.style.transform === 'translateX(0px)';
+             sidebar.style.transform = isVisible ? 'translateX(-100%)' : 'translateX(0px)';
+        });
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 992 && !sidebar.contains(e.target) && sidebar.style.transform === 'translateX(0px)') {
+                sidebar.style.transform = 'translateX(-100%)';
+            }
+        });
+    }
+});
+</script>
+</body>
+</html>
